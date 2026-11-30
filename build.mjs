@@ -134,11 +134,12 @@ const bp = (slug) => {
 };
 write("/book/", page({
   path: "/book/",
+  area: "book",
   title: "The book",
   body: `
 <p class="kicker">The book</p>
 <h1>${esc(site.bookTitle)}</h1>
-<p class="lede">Six parts, twelve sections, 101 rules. Each part and section has its own password, shared when the class reaches it.</p>
+<p class="lede">Six parts, twelve sections, 101 rules.</p>
 <h2 class="part-h">Part 1</h2>
 <ul class="cards">${bp("part-1")}</ul>
 <h2 class="part-h">Part 2</h2>
@@ -240,6 +241,7 @@ const weekBlock = (from, to) => weeks.filter((w) => w.n >= from && w.n <= to).ma
   `<p class="group">Week ${w.n} · ${esc(w.title)}</p><ul class="cards">${classSessions.filter((x) => x.week.n === w.n).map(sessCard).join("")}</ul>`).join("");
 write("/class/", page({
   path: "/class/",
+  area: "class",
   title: "The class",
   body: `
 <p class="kicker">The class</p>
@@ -446,6 +448,7 @@ ${lockLink("class")}
 /* ---------- Open notes ---------- */
 write("/open/", page({
   path: "/open/",
+  area: "open",
   title: "Open notes",
   body: `
 <p class="kicker">Open to everyone</p>
@@ -482,15 +485,18 @@ const pageNames = {};
 for (const sl of bookOrder) pageNames[`/book/${sl}/`] = `Book · ${bookLabel(sl)}`;
 for (const sl of classOrder) pageNames[`/class/${sl}/`] = `Class · ${classLabel(sl)}`;
 pageNames["/class/teacher/"] = "Teacher page";
+pageNames["/book/"] = "The book";
+pageNames["/class/"] = "Class";
+pageNames["/open/"] = "Open notes";
 /* ---------- Login ---------- */
 write("/login/", page({
   path: "/login/",
   title: "Enter password",
   area: "login",
   body: `
-<p class="kicker">Locked chapter</p>
+<p class="kicker">Locked page</p>
 <h1 id="h">Enter the password</h1>
-<p class="lede">Each page has its own password. Ask your teacher if you don't have it.</p>
+<p class="lede">Enter your password to open this page. Ask your teacher if you don't have it.</p>
 <form class="gate" method="post" action="/api/login">
 <input type="hidden" name="next" id="next" value="/">
 <label for="code">Password</label>
@@ -526,7 +532,7 @@ writeFileSync(join(OUT, "styles.css"), readFileSync("src/styles.css"));
 writeFileSync(join(OUT, "home.css"), readFileSync("src/home.css"));
 writeFileSync(join(OUT, "favicon.svg"),
   `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="6" fill="#16130F"/><circle cx="14" cy="14" r="9" fill="#C8401E"/><circle cx="27" cy="27" r="7" fill="none" stroke="#17707A" stroke-width="3.5" stroke-dasharray="34 10" transform="rotate(-50 27 27)"/><polygon points="28,4 36,6 31,12" fill="#E2A52B"/><polygon points="6,30 12,28 10,36" fill="#E2A52B"/></svg>`);
-writeFileSync(join(OUT, "robots.txt"), "User-agent: *\nDisallow: /book/*/\nDisallow: /class/*/\nDisallow: /login/\n");
+writeFileSync(join(OUT, "robots.txt"), "User-agent: *\nDisallow: /book/\nDisallow: /class/\nDisallow: /open/\nDisallow: /login/\n");
 writeFileSync(join(OUT, "_headers"),
   `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n/styles.css\n  Cache-Control: public, max-age=3600\n/home.css\n  Cache-Control: public, max-age=3600\n/img/*\n  Cache-Control: public, max-age=604800\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n`);
 if (existsSync("static")) cpSync("static", OUT, { recursive: true });

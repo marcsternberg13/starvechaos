@@ -1,6 +1,6 @@
 // Class quizzes. Questions, answer keys, codes and answers live in the D1 database
 // (binding DB), never in this public repo. Codes are stored as salted SHA-256 hashes.
-import { checkToken, cookieName, readCookie } from "../lib/auth.js";
+import { checkToken, cookieName, readCookie, unlocked } from "../lib/auth.js";
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -21,7 +21,7 @@ export async function isTeacher(request, env) {
   return hasCookie(request, env, "all");
 }
 async function canSee(request, env, session) {
-  return (await isTeacher(request, env)) || (await hasCookie(request, env, `class-session-${session}`));
+  return unlocked(request, env, `class-session-${session}`);
 }
 
 function shuffled(a) {

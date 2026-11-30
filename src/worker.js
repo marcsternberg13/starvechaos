@@ -3,7 +3,7 @@
 // run_worker_first in wrangler.jsonc); everything else is served directly.
 import {
   keyForPath, hasCode, makeToken, checkToken, cookieName, readCookie,
-  setCookie, codeMatches, safeNext, READER_KEY, readerOpens,
+  setCookie, codeMatches, safeNext, PASSES, passOpens, unlocked,
 } from "../lib/auth.js";
 import { quizApi, isTeacher } from "./quiz.js";
 
@@ -29,13 +29,18 @@ async function login(request, env) {
   }
   if (!key) return redirect(back("wrong"));
 
-  // The book pass opens every book chapter (not Part 5, not class pages).
-  if (readerOpens(key) && hasCode(READER_KEY) && (await codeMatches(code, READER_KEY))) {
-    return redirect(next, [setCookie(cookieName(READER_KEY), await makeToken(env, READER_KEY))]);
+  // A pass (student class password, or the Silk Road book pass) opens many pages at once.
+  for (const pass of PASSES) {
+    if (passOpens(pass, key) && hasCode(pass) && (await codeMatches(code, pass))) {
+      return redirect(next, [setCookie(cookieName(pass), await makeToken(env, pass))]);
+    }
   }
 
-  // Part 6 and the back of the book have no password of their own: only the book pass or master opens them.
-  if (!hasCode(key)) return redirect(back(readerOpens(key) ? "wrong" : "closed"));
+  // Pages with no password of their own (indexes, Part 6, back of the book) open only through a pass or master.
+  if (!hasCode(key)) {
+    const coveredByPass = PASSES.some((p) => passOpens(p, key));
+    return redirect(back(coveredByPass ? "wrong" : "closed"));
+  }
   if (!(await codeMatches(code, key))) return redirect(back("wrong"));
 
   return redirect(next, [setCookie(cookieName(key), await makeToken(env, key))]);
@@ -61,11 +66,7 @@ async function gate(request, env, key) {
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });
   }
-  const ok =
-    (await checkToken(env, key, readCookie(request, cookieName(key)))) ||
-    (await checkToken(env, "all", readCookie(request, cookieName("all")))) ||
-    (readerOpens(key) &&
-      (await checkToken(env, READER_KEY, readCookie(request, cookieName(READER_KEY)))));
+  const ok = await unlocked(request, env, key);
 
   if (!ok) {
     const url = new URL(request.url);
