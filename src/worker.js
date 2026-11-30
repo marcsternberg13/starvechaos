@@ -34,7 +34,8 @@ async function login(request, env) {
     return redirect(next, [setCookie(cookieName(READER_KEY), await makeToken(env, READER_KEY))]);
   }
 
-  if (!hasCode(key)) return redirect(back("closed"));
+  // Part 6 and the back of the book have no password of their own: only the book pass or master opens them.
+  if (!hasCode(key)) return redirect(back(readerOpens(key) ? "wrong" : "closed"));
   if (!(await codeMatches(code, key))) return redirect(back("wrong"));
 
   return redirect(next, [setCookie(cookieName(key), await makeToken(env, key))]);

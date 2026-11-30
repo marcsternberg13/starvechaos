@@ -51,8 +51,8 @@ export const bookParts = {
   "part-4": { label: "Part 4", title: "Conclusion", line: "What starving chaos looks like on a Monday.", when: "Weeks 15–16", gate: "code" },
   "part-5": { label: "Part 5", title: "How It's Taught", line: "The course design: sessions, team project, pitches.", when: "For teachers", gate: "admin" },
   // Part 6 is built from the rule headings in the section pages (no content file), see build.mjs.
-  rules: { label: "Part 6", title: "101 Rules", line: "List of all the rules.", when: "Open to all", gate: "open" },
-  back: { label: "Back of the book", title: "Indexes, References and More", line: "Force and big-idea indexes, references and acknowledgments.", when: "Open to all", gate: "open" },
+  rules: { label: "Part 6", title: "101 Rules", line: "List of all the rules.", when: "Full book password", gate: "code" },
+  back: { label: "Back of the book", title: "Indexes, References and More", line: "Force and big-idea indexes, references and acknowledgments.", when: "Full book password", gate: "code" },
 };
 
 // The 16 weeks of the course. Each week is one class page, /class/week-NN/, with its own password.

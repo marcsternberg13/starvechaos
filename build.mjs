@@ -138,7 +138,7 @@ write("/book/", page({
   body: `
 <p class="kicker">The book</p>
 <h1>${esc(site.bookTitle)}</h1>
-<p class="lede">Six parts, twelve sections, 101 rules. Each part and section has its own password, shared when the class reaches it. The list of all 101 rules is open to everyone.</p>
+<p class="lede">Six parts, twelve sections, 101 rules. Each part and section has its own password, shared when the class reaches it.</p>
 <h2 class="part-h">Part 1</h2>
 <ul class="cards">${bp("part-1")}</ul>
 <h2 class="part-h">Part 2</h2>
@@ -156,11 +156,11 @@ write("/book/", page({
 <h2 class="part-h">Part 6</h2>
 <ul class="cards">${bp("rules")}</ul>
 <p class="part">Back of the book</p>
-<ul class="cards">${card("/book/back/", "+", bookParts.back.title, bookParts.back.line, "open")}</ul>
+<ul class="cards">${card("/book/back/", "+", bookParts.back.title, bookParts.back.line, "code")}</ul>
 `,
 }));
 
-// ----- Part 6: all 101 rules on one open page, read from the rule headings in the section files.
+// ----- Part 6: all 101 rules on one locked page, read from the rule headings in the section files.
 {
   const rows = (slug) => {
     const html = readFileSync(join("content", "book", `${slug}.html`), "utf8");
@@ -179,6 +179,7 @@ write("/book/", page({
   write("/book/rules/", page({
     path: "/book/rules/",
     title: `${b.label}: ${b.title}`,
+    area: "book",
     body: `
 <p class="kicker">The book · ${esc(b.label)} · ${esc(b.when)}</p>
 <h1>${esc(b.title)}</h1>
@@ -188,6 +189,7 @@ ${sections.filter((x) => x.part === 1).map(block).join("")}
 <p class="group">${esc(parts[2])}</p>
 ${sections.filter((x) => x.part === 2).map(block).join("")}
 ${pager("book", bookOrder, bookLabel, "rules")}
+${lockLink("book")}
 `,
   }));
 }
@@ -465,7 +467,7 @@ write("/open/", page({
 <li>What does this cost all the way down to my pocket?</li>
 <li>What will I learn, whatever happens?</li>
 </ol>
-<p>More from the book, including the indexes and the full reference list, is open at <a href="/book/back/">the back of the book</a>.</p>
+<p>More from the book, including the indexes and the full reference list, is at <a href="/book/back/">the back of the book</a>.</p>
 <h2>Source</h2>
 <p class="ref">Pinchot, G., III. (1985). <em>Intrapreneuring: Why you don't have to leave the corporation to become an entrepreneur</em>. Harper &amp; Row.</p>
 <p class="ref">All other text: Sternberg, M. (2026). <em>Hunger, curiosity &amp; chaos: 101 ways entrepreneurs think</em>.</p>
