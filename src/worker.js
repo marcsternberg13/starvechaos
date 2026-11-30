@@ -3,7 +3,7 @@
 // run_worker_first in wrangler.jsonc); everything else is served directly.
 import {
   keyForPath, hasCode, makeToken, checkToken, cookieName, readCookie,
-  setCookie, codeMatches, safeNext,
+  setCookie, codeMatches, safeNext, READER_KEY, readerOpens,
 } from "../lib/auth.js";
 import { quizApi, isTeacher } from "./quiz.js";
 
@@ -28,6 +28,11 @@ async function login(request, env) {
     return redirect(next, [setCookie(cookieName("all"), await makeToken(env, "all"))]);
   }
   if (!key) return redirect(back("wrong"));
+
+  // The book pass opens every book chapter (not Part 5, not class pages).
+  if (readerOpens(key) && hasCode(READER_KEY) && (await codeMatches(code, READER_KEY))) {
+    return redirect(next, [setCookie(cookieName(READER_KEY), await makeToken(env, READER_KEY))]);
+  }
 
   if (!hasCode(key)) return redirect(back("closed"));
   if (!(await codeMatches(code, key))) return redirect(back("wrong"));
@@ -57,7 +62,9 @@ async function gate(request, env, key) {
   }
   const ok =
     (await checkToken(env, key, readCookie(request, cookieName(key)))) ||
-    (await checkToken(env, "all", readCookie(request, cookieName("all"))));
+    (await checkToken(env, "all", readCookie(request, cookieName("all")))) ||
+    (readerOpens(key) &&
+      (await checkToken(env, READER_KEY, readCookie(request, cookieName(READER_KEY)))));
 
   if (!ok) {
     const url = new URL(request.url);
